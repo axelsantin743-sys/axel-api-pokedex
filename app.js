@@ -34,18 +34,38 @@ app.get('/api/dresseurs/:id', (req, res) => {
     const id = Number(req.params.id)
     const dresseur = dresseurs.find(d => d.id === id)
     res.json(dresseur)
+
+    if (!dresseur) {
+        res.status(404).json({ message: 'Dresseur non trouvé' })
+    }
 })
 
 
 //renvoi de la liste des pokemons en format JSON
 app.get('/api/pokemons', (req, res) => {
+    const type = req.query.type
+
+    if (type) {
+        const result = pokemons.filter(p => p.type === type)
+        res.json(result)
+    }
+
     res.json(pokemons)
 })
 
 app.get('/api/pokemons/:id', (req, res) => {
     const id = Number(req.params.id)
+
+    if (Number.isNaN(id)) {
+        return res.status(400).json({ message: 'ID invalide' })
+    }
+
     const pokemon = pokemons.find(p => p.id === id)
     res.json(pokemon)
+
+    if (!pokemon) {
+        res.status(404).json({ message: 'Pokemon non trouvé' })
+    }
 })
 
 // le serveur écoute les requêtes sur le port 3000
