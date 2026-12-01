@@ -1,5 +1,6 @@
 const express = require('express')
-
+const { randomInt } = require('crypto')
+const morgan = require('morgan')
 //appel de la fonction express pour créer une application express
 // la variable app represente notre serveur web
 const app = express();
@@ -21,10 +22,53 @@ const dresseurs = [
     { id: 4, nom: 'Régis', ville: 'bourg-palette' }
 ]
 
+app.use(morgan('dev'))
+
+const verifierID = (req, res, next) => {
+    const id = Number(req.params.id)
+
+    if (Number.isNaN(id)) {
+        return res.status(400).json({ message: 'ID invalide' })
+    }
+    
+    next()
+}
+
 app.get('/', (req, res) => {
     // le corps de la fonction
     res.send('Hello, express!')
 })
+
+//renvoi de la liste des pokemons en format JSON
+app.get('/api/pokemons', (req, res) => {
+    const type = req.query.type
+
+    if (type) {
+        const result = pokemons.filter(p => p.type === type)
+        res.json(result)
+    }
+
+    res.json(pokemons)
+})
+
+app.get('/api/pokemons/aleatoire', (req, res) => {
+    const index = randomInt(0, pokemons.length)
+    const pokemon = pokemons[index]
+    res.json(pokemon)
+})
+
+app.get('/api/pokemons/:id', verifierID, (req, res) => {
+    const id = Number(req.params.id)
+
+    const pokemon = pokemons.find(p => p.id === id)
+    res.json(pokemon)
+
+    if (!pokemon) {
+        res.status(404).json({ message: 'Pokemon non trouvé' })
+    }
+    res.json(pokemon)
+})
+
 
 app.get('/api/dresseurs', (req, res) => {
     res.json(dresseurs)
@@ -39,34 +83,20 @@ app.get('/api/dresseurs/:id', (req, res) => {
         res.status(404).json({ message: 'Dresseur non trouvé' })
     }
 })
-
-
-//renvoi de la liste des pokemons en format JSON
-app.get('/api/pokemons', (req, res) => {
-    const type = req.query.type
-
-    if (type) {
-        const result = pokemons.filter(p => p.type === type)
-        res.json(result)
-    }
-
-    res.json(pokemons)
+// route test provoque une erreur
+app.get('/api/test-erreur', (req, res) => {
+    throw new Error('Erreur de test')
 })
 
-app.get('/api/pokemons/:id', (req, res) => {
-    const id = Number(req.params.id)
-
-    if (Number.isNaN(id)) {
-        return res.status(400).json({ message: 'ID invalide' })
-    }
-
-    const pokemon = pokemons.find(p => p.id === id)
-    res.json(pokemon)
-
-    if (!pokemon) {
-        res.status(404).json({ message: 'Pokemon non trouvé' })
-    }
+app.use((req, res, next) => {
+    res.status(404).json({ message: 'Ressource non trouvée' })
 })
+
+app.use((err, req, res, next) => {
+    console.error(err.stack)
+    res.status(500).json({ message: 'Erreur serveur' })
+}
+
 
 // le serveur écoute les requêtes sur le port 3000
 app.listen(port, () => {
