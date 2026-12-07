@@ -23,6 +23,7 @@ const dresseurs = [
 ]
 
 app.use(morgan('dev'))
+app.use(express.json())
 
 const verifierID = (req, res, next) => {
     const id = Number(req.params.id)
@@ -49,6 +50,23 @@ app.get('/api/pokemons', (req, res) => {
     }
 
     res.json(pokemons)
+})
+
+app.post('/api/pokemons', (req, res) => {
+    const nom = req.body.nom
+    const type = req.body.type
+     if (!nom  || !type) {
+        return res.status(400).json({ message: 'Le nom et le type sont requis' })
+    }
+    let idmax = 0
+    for (const pokemon of pokemons) {
+         if (pokemon.id > idmax) {
+             idmax = pokemon.id
+         }
+    }
+     const nouveauPokemon = { id: idmax + 1, nom: nom, type: type }
+     pokemons.push(nouveauPokemon)
+     res.status(201).json(nouveauPokemon)
 })
 
 app.get('/api/pokemons/aleatoire', (req, res) => {
@@ -95,10 +113,14 @@ app.use((req, res, next) => {
 app.use((err, req, res, next) => {
     console.error(err.stack)
     res.status(500).json({ message: 'Erreur serveur' })
-}
+})
 
 
 // le serveur écoute les requêtes sur le port 3000
-app.listen(port, () => {
+app.listen(port, (error) => {
+    if (error) {
+        console.error(`Impossible de démarrer le serveur : ${error.message}`)
+        process.exit(1)
+    }
     console.log(`Server is running on http://localhost:${port}`)
 })
