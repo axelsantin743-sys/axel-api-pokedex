@@ -101,6 +101,25 @@ app.get('/api/dresseurs/:id', (req, res) => {
         res.status(404).json({ message: 'Dresseur non trouvé' })
     }
 })
+
+app.get('/api/dresseurs', (req, res) => {
+    const nom = req.body.nom
+    const ville = req.body.ville
+    
+    if (!nom || !ville) {
+        return res.status(400).json({ message: 'Le nom et la ville sont requis' })
+    }
+    let idmax = 0
+    for (const dresseur of dresseurs) {
+        if (dresseur.id > idmax) {
+            idmax = dresseur.id
+        }
+    }
+    const nouveauDresseur = { id: idmax + 1, nom: nom, ville: ville }
+    dresseurs.push(nouveauDresseur)
+    res.status(201).json(nouveauDresseur)
+})
+
 // route test provoque une erreur
 app.get('/api/test-erreur', (req, res) => {
     throw new Error('Erreur de test')
