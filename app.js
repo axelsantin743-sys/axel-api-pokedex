@@ -1,19 +1,14 @@
 const express = require('express')
 const { randomInt } = require('crypto')
 const morgan = require('morgan')
+const { cpSync } = require('fs')
+const pokemons = require('./data/pokemons.json')
 //appel de la fonction express pour créer une application express
 // la variable app represente notre serveur web
 const app = express();
 //sur qu'elle port le serveur va écouter les requêtes client
 const port = 3000
 
-const pokemons = [
-    { id: 1, nom: 'Bulbizarre', type: 'plante' },
-    { id: 4, nom: 'Salamèche', type: 'Feu' },
-    { id: 7, nom: 'Carapuce', type: 'Eau' },
-    { id: 25, nom: 'Pikachu', type: 'Électrique' },
-    { id: 39, nom: 'Goupix', type: 'feu' }
-]
 
 const dresseurs = [
     { id: 1, nom: 'Sacha', ville: 'bourg-palette' },
@@ -148,39 +143,6 @@ app.get('/api/dresseurs', (req, res) => {
     res.status(201).json(nouveauDresseur)
 })
 
-app.put('/api/dresseurs/:id', verifierId, chargerDresseur, (req, res) => {
-    // 🎙️ Dresseur préparé par chargerDresseur
-    const dresseur = req.dresseur
-
-    const nom = req.body.nom
-    const ville = req.body.ville
-
-    if (!nom || !ville) {
-        return res.status(400).json({ message: 'Les champs nom et ville sont obligatoires' })
-    }
-
-    // 🎙️ Objet du tableau → le tableau est modifié
-    dresseur.nom = nom
-    dresseur.ville = ville
-
-    res.json(dresseur)
-})
-
-// Supprime un dresseur
-app.delete('/api/dresseurs/:id', verifierId, (req, res) => {
-    // 🎙️ Position du dresseur, ou -1
-    const index = dresseurs.findIndex(d => d.id === req.id)
-
-    if (index === -1) {
-        return res.status(404).json({ message: 'Dresseur introuvable' })
-    }
-
-    dresseurs.splice(index, 1)
-
-    // 🎙️ 204, sans corps
-    res.status(204).send()
-})
-
 // route test provoque une erreur
 app.get('/api/test-erreur', (req, res) => {
     throw new Error('Erreur de test')
@@ -194,7 +156,6 @@ app.use((err, req, res, next) => {
     console.error(err.stack)
     res.status(500).json({ message: 'Erreur serveur' })
 })
-
 
 // le serveur écoute les requêtes sur le port 3000
 app.listen(port, (error) => {
