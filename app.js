@@ -148,6 +148,39 @@ app.get('/api/dresseurs', (req, res) => {
     res.status(201).json(nouveauDresseur)
 })
 
+app.put('/api/dresseurs/:id', verifierId, chargerDresseur, (req, res) => {
+    // 🎙️ Dresseur préparé par chargerDresseur
+    const dresseur = req.dresseur
+
+    const nom = req.body.nom
+    const ville = req.body.ville
+
+    if (!nom || !ville) {
+        return res.status(400).json({ message: 'Les champs nom et ville sont obligatoires' })
+    }
+
+    // 🎙️ Objet du tableau → le tableau est modifié
+    dresseur.nom = nom
+    dresseur.ville = ville
+
+    res.json(dresseur)
+})
+
+// Supprime un dresseur
+app.delete('/api/dresseurs/:id', verifierId, (req, res) => {
+    // 🎙️ Position du dresseur, ou -1
+    const index = dresseurs.findIndex(d => d.id === req.id)
+
+    if (index === -1) {
+        return res.status(404).json({ message: 'Dresseur introuvable' })
+    }
+
+    dresseurs.splice(index, 1)
+
+    // 🎙️ 204, sans corps
+    res.status(204).send()
+})
+
 // route test provoque une erreur
 app.get('/api/test-erreur', (req, res) => {
     throw new Error('Erreur de test')
