@@ -8,11 +8,11 @@ const app = express();
 const port = 3000
 
 const pokemons = [
-    { id: 1, name: 'Bulbizarre', type: 'plante' },
-    { id: 4, name: 'Salamèche', type: 'Feu' },
-    { id: 7, name: 'Carapuce', type: 'Eau' },
-    { id: 25, name: 'Pikachu', type: 'Électrique' },
-    { id: 39, name: 'Goupix', type: 'feu' }
+    { id: 1, nom: 'Bulbizarre', type: 'plante' },
+    { id: 4, nom: 'Salamèche', type: 'Feu' },
+    { id: 7, nom: 'Carapuce', type: 'Eau' },
+    { id: 25, nom: 'Pikachu', type: 'Électrique' },
+    { id: 39, nom: 'Goupix', type: 'feu' }
 ]
 
 const dresseurs = [
@@ -31,7 +31,7 @@ const verifierID = (req, res, next) => {
     if (Number.isNaN(id)) {
         return res.status(400).json({ message: 'ID invalide' })
     }
-    
+    req.id = id
     next()
 }
 
@@ -85,6 +85,25 @@ app.get('/api/pokemons/:id', verifierID, (req, res) => {
         res.status(404).json({ message: 'Pokemon non trouvé' })
     }
     res.json(pokemon)
+})
+
+app.put('/api/pokemons/:id', verifierID, (req, res) => {
+    const pokemon = pokemons.find(p => p.id === req.id)
+
+   if (!pokemon) {
+       return res.status(404).json({ message: 'Pokemon non trouvé' })
+   }
+   const nom = req.body.nom
+   const type = req.body.type
+
+   if (!nom || !type) {
+       return res.status(400).json({ message: 'Le nom et le type sont requis' })
+   }
+
+   pokemon.nom = nom
+   pokemon.type = type
+   
+   res.json(pokemon)
 })
 
 
