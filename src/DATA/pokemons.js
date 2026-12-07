@@ -5,3 +5,4 @@ const pokemons = [
     { id: 25, nom: 'Pikachu', type: 'Électrique' },
     { id: 39, nom: 'Goupix', type: 'feu' }
 ]
+module.exports = pokemons

@@ -2,7 +2,9 @@ const express = require('express')
 const { randomInt } = require('crypto')
 const morgan = require('morgan')
 const { cpSync } = require('fs')
-const pokemons = require('./data/pokemons.json')
+const pokemons = require('./DATA/pokemons')
+const dresseurs = require('./DATA/dresseurs')
+const verifierID = require('./middlewares/verifierID')
 //appel de la fonction express pour créer une application express
 // la variable app represente notre serveur web
 const app = express();
@@ -10,25 +12,10 @@ const app = express();
 const port = 3000
 
 
-const dresseurs = [
-    { id: 1, nom: 'Sacha', ville: 'bourg-palette' },
-    { id: 2, nom: 'Ondine', ville: 'azuria' },
-    { id: 3, nom: 'Pierre', ville: 'argenta' },
-    { id: 4, nom: 'Régis', ville: 'bourg-palette' }
-]
-
 app.use(morgan('dev'))
 app.use(express.json())
 
-const verifierID = (req, res, next) => {
-    const id = Number(req.params.id)
 
-    if (Number.isNaN(id)) {
-        return res.status(400).json({ message: 'ID invalide' })
-    }
-    req.id = id
-    next()
-}
 
 app.get('/', (req, res) => {
     // le corps de la fonction
