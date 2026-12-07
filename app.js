@@ -106,6 +106,15 @@ app.put('/api/pokemons/:id', verifierID, (req, res) => {
    res.json(pokemon)
 })
 
+app.delete('/api/pokemons/:id', verifierID, (req, res) => {
+    const index = pokemons.findIndex(p => p.id === req.id)
+    
+    if (index === -1) {
+        return res.status(404).json({ message: 'Pokemon non trouvé' })
+    }
+    pokemons.splice(index, 1)
+    res.status(204).send()
+})
 
 app.get('/api/dresseurs', (req, res) => {
     res.json(dresseurs)
