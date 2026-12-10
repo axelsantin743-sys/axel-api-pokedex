@@ -80,7 +80,8 @@ sequelize.authenticate()
     .catch((error) => {
         console.error('Impossible de se connecter à la base de données :', error)
     })
-    
+
+
 // le serveur écoute les requêtes sur le port 3000
 app.listen(port, (error) => {
     if (error) {

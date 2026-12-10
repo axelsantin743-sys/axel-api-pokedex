@@ -14,7 +14,7 @@ router.get('/', async (req, res) => {
     const type = req.query.type
 
     if (type) {
-        const [result] = await db.execute('SELECT * FROM pokemons WHERE type = ?', [type])
+        const result = await Pokemon.findAll({ where: { type: type } })
         return res.json(result)
     }
     // pokemons = [lignes][collonnes]
