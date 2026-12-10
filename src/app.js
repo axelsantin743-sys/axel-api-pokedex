@@ -6,6 +6,7 @@ const pokemons = require('./DATA/pokemons')
 const dresseurs = require('./DATA/dresseurs')
 const verifierID = require('./middlewares/verifierID')
 const routerPokemons = require('./route/pokemons')
+const sequelize = require('./config/sequelize')
 //appel de la fonction express pour créer une application express
 // la variable app represente notre serveur web
 const app = express();
@@ -72,6 +73,14 @@ app.use((err, req, res, next) => {
     res.status(500).json({ message: 'Erreur serveur' })
 })
 
+sequelize.authenticate()
+    .then(() => {
+        console.log('Connexion à la base de données réussie.')
+    })
+    .catch((error) => {
+        console.error('Impossible de se connecter à la base de données :', error)
+    })
+    
 // le serveur écoute les requêtes sur le port 3000
 app.listen(port, (error) => {
     if (error) {
