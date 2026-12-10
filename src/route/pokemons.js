@@ -1,3 +1,4 @@
+require('dotenv').config()
 const express = require('express')
 const { randomInt } = require('crypto')
 
@@ -13,7 +14,7 @@ router.get('/', async (req, res) => {
     const type = req.query.type
 
     if (type) {
-        const result = await db.execute('SELECT * FROM pokemons WHERE type = ?', [type])
+        const [result] = await db.execute('SELECT * FROM pokemons WHERE type = ?', [type])
         return res.json(result)
     }
     // pokemons = [lignes][collonnes]
