@@ -5,6 +5,7 @@ const { cpSync } = require('fs')
 const pokemons = require('./DATA/pokemons')
 const dresseurs = require('./DATA/dresseurs')
 const verifierID = require('./middlewares/verifierID')
+const routerPokemons = require('./route/pokemons')
 //appel de la fonction express pour créer une application express
 // la variable app represente notre serveur web
 const app = express();
@@ -14,7 +15,7 @@ const port = 3000
 
 app.use(morgan('dev'))
 app.use(express.json())
-
+app.use("/api/pokemons", routerPokemons)
 
 
 app.get('/', (req, res) => {
@@ -23,80 +24,7 @@ app.get('/', (req, res) => {
 })
 
 //renvoi de la liste des pokemons en format JSON
-app.get('/api/pokemons', (req, res) => {
-    const type = req.query.type
 
-    if (type) {
-        const result = pokemons.filter(p => p.type === type)
-        res.json(result)
-    }
-
-    res.json(pokemons)
-})
-
-app.post('/api/pokemons', (req, res) => {
-    const nom = req.body.nom
-    const type = req.body.type
-     if (!nom  || !type) {
-        return res.status(400).json({ message: 'Le nom et le type sont requis' })
-    }
-    let idmax = 0
-    for (const pokemon of pokemons) {
-         if (pokemon.id > idmax) {
-             idmax = pokemon.id
-         }
-    }
-     const nouveauPokemon = { id: idmax + 1, nom: nom, type: type }
-     pokemons.push(nouveauPokemon)
-     res.status(201).json(nouveauPokemon)
-})
-
-app.get('/api/pokemons/aleatoire', (req, res) => {
-    const index = randomInt(0, pokemons.length)
-    const pokemon = pokemons[index]
-    res.json(pokemon)
-})
-
-app.get('/api/pokemons/:id', verifierID, (req, res) => {
-    const id = Number(req.params.id)
-
-    const pokemon = pokemons.find(p => p.id === id)
-    res.json(pokemon)
-
-    if (!pokemon) {
-        res.status(404).json({ message: 'Pokemon non trouvé' })
-    }
-    res.json(pokemon)
-})
-
-app.put('/api/pokemons/:id', verifierID, (req, res) => {
-    const pokemon = pokemons.find(p => p.id === req.id)
-
-   if (!pokemon) {
-       return res.status(404).json({ message: 'Pokemon non trouvé' })
-   }
-   const nom = req.body.nom
-   const type = req.body.type
-
-   if (!nom || !type) {
-       return res.status(400).json({ message: 'Le nom et le type sont requis' })
-   }
-
-   pokemon.nom = nom
-   pokemon.type = type
-   
-   res.json(pokemon)
-})
-
-app.delete('/api/pokemons/:id', verifierID, (req, res) => {
-    const index = pokemons.findIndex(p => p.id === req.id)
-    
-    if (index === -1) {
-        return res.status(404).json({ message: 'Pokemon non trouvé' })
-    }
-    pokemons.splice(index, 1)
-    res.status(204).send()
-})
 
 app.get('/api/dresseurs', (req, res) => {
     res.json(dresseurs)
