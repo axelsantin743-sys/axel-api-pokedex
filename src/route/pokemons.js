@@ -36,18 +36,13 @@ router.post('/', async (req, res) => {
      if (!nom  || !type) {
         return res.status(400).json({ message: 'Le nom et le type sont requis' })
     }
-    let idmax = 0
-    for (const pokemon of pokemons) {
-         if (pokemon.id > idmax) {
-             idmax = pokemon.id
-         }
-    }
-     const nouveauPokemon = { id: idmax + 1, nom: nom, type: type }
-     pokemons.push(nouveauPokemon)
-     res.status(201).json(nouveauPokemon)
+    const [result] = await db.execute('INSERT INTO pokemons (nom, type) VALUES (?, ?)', [nom, type])
+    const nouveauxPokemon = { id: result.insertId, nom: nom, type: type }
+    pokemons.push(nouveauxPokemon)
+    res.status(201).json(nouveauxPokemon)
 })
 
-router.get('/aleatoire', (req, res) => {
+router.get('/aleatoire', async (req, res) => {
     const index = randomInt(0, pokemons.length)
     const pokemon = pokemons[index]
     res.json(pokemon)
@@ -64,12 +59,7 @@ router.get('/:id', verifierID, (req, res) => {
     res.json(pokemon)
 })
 
-router.put('/:id', verifierID, (req, res) => {
-    const pokemon = pokemons.find(p => p.id === req.id)
-
-   if (!pokemon) {
-       return res.status(404).json({ message: 'Pokemon non trouvé' })
-   }
+router.put('/:id', verifierID, async (req, res) => {
    const nom = req.body.nom
    const type = req.body.type
 
@@ -77,19 +67,19 @@ router.put('/:id', verifierID, (req, res) => {
        return res.status(400).json({ message: 'Le nom et le type sont requis' })
    }
 
-   pokemon.nom = nom
-   pokemon.type = type
+   await db.execute('UPDATE pokemons SET nom = ?, type = ? WHERE id = ?', [nom, type, req.id])
    
-   res.json(pokemon)
+   res.json({ id: req.id, nom: nom, type: type })
 })
 
-router.delete('/:id', verifierID, (req, res) => {
-    const index = pokemons.findIndex(p => p.id === req.id)
+router.delete('/:id', verifierID, async (req, res) => {
+    const [result] = await db.execute('DELETE FROM pokemons WHERE id = ?', [req.id])
     
-    if (index === -1) {
+    if (result.affectedRows === 0) {
         return res.status(404).json({ message: 'Pokemon non trouvé' })
     }
-    pokemons.splice(index, 1)
+    
+    
     res.status(204).send()
 })
 
